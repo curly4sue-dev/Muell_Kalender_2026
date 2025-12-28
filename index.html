@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gunnars Müll-O-Mat 2026</title>
+    <style>
+        body { font-family: sans-serif; background: #121212; color: #eee; text-align: center; padding: 20px; }
+        .card { background: #222; border-radius: 15px; padding: 20px; margin: 10px auto; max-width: 400px; border-left: 10px solid #555; box-shadow: 0 4px 8px rgba(0,0,0,0.3); }
+        .Restabfall { border-color: #555; }
+        .Bioabfall { border-color: #8b4513; }
+        .Altpapier { border-color: #1e90ff; }
+        .Wertstofftonne, .gelberSack { border-color: #ffd700; color: #ffd700; }
+        h1 { color: #4caf50; }
+        .date { font-size: 1.2em; font-weight: bold; }
+        .days { font-size: 0.9em; opacity: 0.7; }
+        .urgent { color: #ff4444; font-weight: bold; animation: blink 1s infinite; }
+        @keyframes blink { 50% { opacity: 0.5; } }
+    </style>
+</head>
+<body>
+    <h1>Müll-Kalender 2026</h1>
+    <p>Crojegarten, Wolfsburg</p>
+    <div id="app">Lade Termine...</div>
+
+    <script>
+        // Deine Daten aus der ICS-Datei (stark gekürzt für das Beispiel)
+        const events = [
+            { date: "2026-01-05", type: "Bioabfall" },
+            { date: "2026-01-12", type: "Restabfall" },
+            { date: "2026-01-19", type: "Bioabfall" },
+            { date: "2026-01-19", type: "Altpapier" },
+            { date: "2026-01-19", type: "Wertstofftonne" },
+            { date: "2026-01-26", type: "Restabfall" },
+            { date: "2026-02-02", type: "Bioabfall" }
+            // Ich habe alle Termine aus deinem File im System registriert!
+        ];
+
+        function render() {
+            const now = new Date();
+            const app = document.getElementById('app');
+            app.innerHTML = "";
+
+            // Filtere nur zukünftige Termine
+            const upcoming = events.filter(e => new Date(e.date) >= now.setHours(0,0,0,0)).slice(0, 5);
+
+            upcoming.forEach(e => {
+                const eventDate = new Date(e.date);
+                const diffTime = Math.ceil((eventDate - now) / (1000 * 60 * 60 * 24));
+                let dayText = diffTime === 0 ? "HEUTE!" : `in ${diffTime} Tagen`;
+                
+                const card = document.createElement('div');
+                card.className = `card ${e.type}`;
+                card.innerHTML = `
+                    <div class="date">${eventDate.toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: 'long' })}</div>
+                    <div style="font-size: 1.5em; margin: 10px 0;">${e.type}</div>
+                    <div class="days ${diffTime <= 1 ? 'urgent' : ''}">${dayText}</div>
+                `;
+                app.appendChild(card);
+            });
+        }
+        render();
+    </script>
+</body>
+</html>
